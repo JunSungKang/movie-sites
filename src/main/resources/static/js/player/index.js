@@ -1,5 +1,5 @@
-import {createPlayerView} from './player-view.js?v=d71584ff8975fed7';
-import {createPlayerPresenter} from './player-presenter.js?v=ed7124ac738c98c3';
+import {createPlayerView} from './player-view.js?v=163944b3688bf0f2';
+import {createPlayerPresenter} from './player-presenter.js?v=81c187881b714423';
 import {PlaybackFullscreen, createMediaElementAdapter} from '../shared/browser/index.js?v=95c908b3eff4d6a9';
 export function createPlayerFeature({document, ...options}) {
   const view = createPlayerView(document);

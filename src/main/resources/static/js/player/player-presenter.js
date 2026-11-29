@@ -57,6 +57,7 @@ export function createPlayerPresenter({view, media, fullscreen, api, browser, on
     ended() { if (current?.loaded && media.ended) session.ended(current.token); },
     error() { if (current?.loaded && media.error) { failure(t('재생 중 연결이 끊겼거나 영상이 변경되었습니다. 다시 확인하거나 다음 영상을 선택해 주세요.')); onInvalidate(); } }, close, retry});
   return {
+    configure: config => view.configure(config),
     start, close, failure,
     prepareRandom(options) { session.close(); reset(); label = ''; selectedVersions.clear(); capture(); transition('OPEN'); view.random(options); fullscreen.start(); onChanged(); },
     progress: message => view.progress(message),

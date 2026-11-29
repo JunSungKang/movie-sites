@@ -8,7 +8,7 @@ setLocale('ko');
 const entry=name=>({path:`folder/${name}.mp4`,name:`${name}.mp4`,size:12});
 const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
 // Exercise the actual module graph with small DOM and browser boundaries.
-async function app({inspect,browse,random,initialPath='folder',locale='ko',play=()=>Promise.resolve(),entries=[],visible=false,denyFullscreen=false,theme=async()=>({rootTitle:'Videos',rootCollection:'Collection'}),onBoot=()=>{}}={}) {
+async function app({inspect,browse,random,initialPath='folder',locale='ko',folderLabels={},play=()=>Promise.resolve(),entries=[],visible=false,denyFullscreen=false,theme=async()=>({rootTitle:'Videos',rootCollection:'Collection'}),onBoot=()=>{}}={}) {
  setLocale(locale);
  let document;
  const fullscreenCalls={enter:0,exit:0};
@@ -44,7 +44,7 @@ async function app({inspect,browse,random,initialPath='folder',locale='ko',play=
  const response=data=>({ok:true,json:async()=>data});
  const ready={state:'ready',version:'video-v1',streamToken:'original.signature'};
  const environment={window,document,location:context.location,history:{pushState(_state,_title,url){context.location.href=new URL(url,context.location.href).href;}},setTimeout:(fn,ms)=>{if(ms<2000)queueMicrotask(fn);return 1;},clearTimeout:()=>{},IntersectionObserver:class{constructor(callback){this.callback=callback;}observe(target){if(visible)queueMicrotask(()=>this.callback([{target,isIntersecting:true}]));}disconnect(){}},applyTheme:theme,
-  fetch:async(url,options)=>url==='/api/config'?response({locale,rootId:'r',cacheTtlSeconds:120,folderLabels:{},sourceUrl:'#'}):url.startsWith('/api/browse')?(browse?browse(url,options,response):response({entries,state:'ready'})):url.startsWith('/api/random-playback')&&random?random(url,options,response):inspect?inspect(url,options,response,ready):response(ready)};
+  fetch:async(url,options)=>url==='/api/config'?response({locale,rootId:'r',cacheTtlSeconds:120,folderLabels,sourceUrl:'#'}):url.startsWith('/api/browse')?(browse?browse(url,options,response):response({entries,state:'ready'})):url.startsWith('/api/random-playback')&&random?random(url,options,response):inspect?inspect(url,options,response,ready):response(ready)};
  const boot=createApplication(environment);onBoot({window,context,document,ids});const exposed=await boot;
  const state={get player(){return exposed.player.current;},get path(){return exposed.catalog.snapshot.path;},get listing(){return exposed.catalog.snapshot.listing;},get generation(){return exposed.catalog.snapshot.generation;}};
  return {...exposed,startPlayback:exposed.player.start,startRandom:exposed.random.start,loadFolder:exposed.catalog.load,closePlayer:exposed.player.close,playback:exposed.player.session,state,playbackQueue:exposed.queue.model,ids,context,document,fullscreenCalls,click:id=>ids.get(id).dispatchEvent(new Event('click')),end:()=>{ids.get('video-player').ended=true;ids.get('video-player').dispatchEvent(new Event('ended'));}};
@@ -204,9 +204,35 @@ test('English startup drives actual list, queue and random controls without tran
  assert.equal(b.ids.get('video-list').children[0].textContent,'Under 5 minutes');
  assert.match(b.ids.get('random-scope').textContent,/Choose randomly/);
  b.playbackQueue.add([entry('한글 영상')]);b.startPlayback(b.playbackQueue.items);await flush();
- assert.equal(b.ids.get('player-title').textContent,'한글 영상');
+ assert.equal(b.ids.get('player-title').textContent,'folder: 한글 영상');
  assert.equal(b.ids.get('player-position').textContent,'Playing video');
  b.closePlayer();
+});
+
+test('the common player heading uses the top collection label across nested folders and queued videos',async()=>{
+ const a=await app({folderLabels:{Pororo:'뽀로로',short:'짧은 영상'}});
+ a.playbackQueue.add([{path:'Pororo/short/친구와 함께.mp4',name:'친구와 함께.mp4'},{path:'Pororo/long/다음 이야기.mp4',name:'다음 이야기.mp4'}]);
+ a.startPlayback(a.playbackQueue.items);await flush();
+ assert.equal(a.ids.get('player-title').textContent,'뽀로로: 친구와 함께');
+ assert.equal(a.ids.get('player-title').title,'뽀로로: 친구와 함께');
+ a.end();await flush();assert.equal(a.ids.get('player-title').textContent,'뽀로로: 다음 이야기');
+ a.end();await flush();assert.equal(a.ids.get('player-dialog').open,false);
+});
+
+test('root videos keep their complete literal title without an empty category prefix',async()=>{
+ const name='<literal> & '+ '긴 제목 '.repeat(30)+'.mp4',a=await app();
+ a.startPlayback([{path:name,name}]);await flush();
+ assert.equal(a.ids.get('player-title').textContent,name.slice(0,-4));
+ assert.equal(a.ids.get('player-title').title,name.slice(0,-4));
+ assert.equal(a.ids.get('player-title').children.length,0);a.closePlayer();
+});
+
+test('random preparation keeps its scope in the compact heading before showing the selected episode',async()=>{
+ let release;const gate=new Promise(resolve=>release=resolve);
+ const a=await app({initialPath:'Pororo',folderLabels:{Pororo:'뽀로로'},random:async(url,options,response)=>{await gate;return response(randomPage(url,[{path:'Pororo/short/함께 놀아요.mp4',name:'함께 놀아요.mp4',duration:60}]));}});
+ a.click('random-10');assert.equal(a.ids.get('player-title').textContent,'뽀로로: 최대 10분 랜덤 재생');
+ release();await flush();assert.equal(a.ids.get('player-title').textContent,'뽀로로: 함께 놀아요');
+ a.end();await flush();assert.equal(a.ids.get('player-dialog').open,false);
 });
 
 test('navigation during theme startup waits for initialization and uses the latest URL',async()=>{

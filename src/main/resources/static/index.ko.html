@@ -7,10 +7,10 @@
   <title>MovieSites — 영상 라이브러리</title>
   <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/pwa/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MovieSites">
-  <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/app.css?v=e50ad30b0374c2ef">
+  <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/app.css?v=5da1ecf1a75d26e2">
   <link rel="stylesheet" href="/css/pwa.css?v=43bf60f55f8c598d">
   <script type="module" src="/js/pwa.js?v=a01a79115cd8e229"></script>
-  <script type="module" src="/js/app.js?v=99d5e91525988425"></script>
+  <script type="module" src="/js/app.js?v=c489b9ac17c16fd8"></script>
   <!-- modulepreload:start -->
   <link rel="modulepreload" href="/js/installation/index.js?v=b0a6a24844ae126a">
   <link rel="modulepreload" href="/js/shared/i18n/index.js?v=b21fadcdaa06a04e">
@@ -18,7 +18,7 @@
   <link rel="modulepreload" href="/js/shared/browser/index.js?v=95c908b3eff4d6a9">
   <link rel="modulepreload" href="/js/shared/ui/index.js?v=50e99f871f8b453e">
   <link rel="modulepreload" href="/js/catalog/index.js?v=1c0463d16a30e57c">
-  <link rel="modulepreload" href="/js/player/index.js?v=b1e28a90a8451cd4">
+  <link rel="modulepreload" href="/js/player/index.js?v=b52e2d21cf65a4f4">
   <link rel="modulepreload" href="/js/queue/index.js?v=ef3156c8f93b1065">
   <link rel="modulepreload" href="/js/random-playback/index.js?v=db2ce9ac27319b5b">
   <link rel="modulepreload" href="/themes/runtime.js?v=dc9c3c55396f09dc">
@@ -70,7 +70,7 @@
 </main>
 <dialog id="player-dialog" class="player-dialog" aria-labelledby="player-title">
   <div id="player-fullscreen" class="player-fullscreen">
-  <header class="player-heading"><div><p id="player-folder" class="eyebrow"></p><h2 id="player-title"></h2></div><button id="close-player" class="icon-button" type="button" aria-label="재생 화면 닫기"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <header class="player-heading"><h2 id="player-title"></h2><button id="close-player" class="icon-button" type="button" aria-label="재생 화면 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
   <div class="player-surface"><video id="video-player" controls playsinline preload="metadata" hidden></video><div id="player-preparing" class="player-preparing"><svg class="icon"><use href="#i-film"/></svg><p id="player-state" role="status" aria-live="polite">영상을 확인하고 있습니다.</p><progress id="player-progress" aria-label="영상 준비 중"></progress></div></div>
   <div class="player-controls"><button id="player-previous" class="queue-button" type="button">이전 영상</button><p id="player-position" role="status" aria-live="polite"></p><button id="player-fullscreen-button" class="queue-button" type="button" hidden>전체화면</button><button id="player-resume" class="queue-button queue-primary" type="button" hidden>재생 시작</button><button id="player-next" class="queue-button" type="button">다음 영상</button></div>
   <div class="player-bottom"><p id="player-file"></p><button id="retry-player" class="text-button" type="button" hidden>다시 확인</button></div>

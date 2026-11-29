@@ -3,7 +3,7 @@ import {createApiClient} from './shared/api/index.js?v=d58f5843b24a8ea7';
 import {createBrowserAdapter} from './shared/browser/index.js?v=95c908b3eff4d6a9';
 import {createApplicationView} from './shared/ui/index.js?v=50e99f871f8b453e';
 import {createCatalogFeature} from './catalog/index.js?v=1c0463d16a30e57c';
-import {createPlayerFeature} from './player/index.js?v=b1e28a90a8451cd4';
+import {createPlayerFeature} from './player/index.js?v=b52e2d21cf65a4f4';
 import {createQueueFeature} from './queue/index.js?v=ef3156c8f93b1065';
 import {createRandomPlaybackFeature} from './random-playback/index.js?v=db2ce9ac27319b5b';
 import {applyTheme} from '../themes/runtime.js?v=dc9c3c55396f09dc';
@@ -21,7 +21,7 @@ export async function createApplication(environment) {
   try {
     const config = await api.configuration(); setLocale(config.locale);
     const copy = await (environment.applyTheme || applyTheme)(config, environment);
-    application.configure(config); queue.initialize(config.rootId); random.configure(config); catalog.configure(config, copy);
+    application.configure(config); player.configure(config); queue.initialize(config.rootId); random.configure(config); catalog.configure(config, copy);
     await catalog.load(browser.path());
   } catch (error) { application.bootFailure(error); }
   return {catalog, player, queue, random};
