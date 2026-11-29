@@ -2,7 +2,10 @@ import {t} from '../shared/i18n/index.js?v=b21fadcdaa06a04e';
 import {createDom, title, size} from '../shared/ui/index.js?v=50e99f871f8b453e';
 export function createPlayerView(document) {
   const {$} = createDom(document);
+  let labels = new Map();
+  function heading(text) { $('player-title').textContent = text; $('player-title').title = text; }
   return {
+    configure(config) { labels = new Map(Object.entries(config.folderLabels || {})); },
     bind(actions) {
       $('player-previous').addEventListener('click', actions.previous); $('player-next').addEventListener('click', actions.next);
       $('player-resume').addEventListener('click', actions.resume); $('player-fullscreen-button').addEventListener('click', actions.fullscreen);
@@ -12,13 +15,15 @@ export function createPlayerView(document) {
     },
     get open() { return $('player-dialog').open; },
     show(entry, {position, hasPrevious, hasNext}) {
-      $('retry-player').textContent = t('다시 확인'); $('player-title').textContent = title(entry.name); $('player-folder').textContent = entry.path.split('/').slice(0, -1).join(' / '); $('player-file').textContent = entry.name + (entry.size ? ' · ' + size(entry.size) : '');
+      const collection = entry.path.split('/').slice(0, -1)[0], name = title(entry.name);
+      heading(collection ? `${labels.get(collection) || collection}: ${name}` : name);
+      $('retry-player').textContent = t('다시 확인'); $('player-file').textContent = entry.name + (entry.size ? ' · ' + size(entry.size) : '');
       $('video-player').hidden = true; $('player-preparing').hidden = false; $('player-progress').hidden = false; $('retry-player').hidden = true; $('player-resume').hidden = true; $('player-state').textContent = t('영상을 확인하고 있습니다.');
       $('player-position').textContent = position; $('player-previous').disabled = !hasPrevious; $('player-next').disabled = !hasNext;
       if (!$('player-dialog').open) $('player-dialog').showModal();
     },
     random({minutes, scope}) {
-      $('player-title').textContent = t`최대 ${minutes}분 랜덤 재생`; $('player-folder').textContent = scope; $('player-file').textContent = t('영상은 중간에 자르지 않고 끝까지 재생해요.');
+      heading(`${scope}: ${t`최대 ${minutes}분 랜덤 재생`}`); $('player-file').textContent = t('영상은 중간에 자르지 않고 끝까지 재생해요.');
       $('video-player').hidden = true; $('player-preparing').hidden = false; $('player-progress').hidden = false; $('retry-player').hidden = true; $('player-resume').hidden = true;
       $('player-state').textContent = t('함께 볼 영상을 고르고 있어요.'); $('player-position').textContent = t('랜덤 목록 준비 중'); $('player-previous').disabled = true; $('player-next').disabled = true;
       if (!$('player-dialog').open) $('player-dialog').showModal();

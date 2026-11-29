@@ -23,6 +23,7 @@ Release notes will be grouped by published version. The source build currently u
 
 ### Changed
 
+- Use a compact shared player header with collection-prefixed titles, a smaller close control and more room for video in fullscreen views.
 - Prioritize the first collection cover and derive native module preload hints from the existing module roots, keeping one dependency graph for loading and content fingerprints.
 - Stabilize the first library render through the shared catalog lifecycle while retaining loading feedback; improve child-theme secondary text contrast through its common palette.
 - Use bounded, version-aware JPEG folder-cover previews without changing original files, the default cover endpoint or orientation-sensitive images.
